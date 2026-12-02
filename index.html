@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Comparador de Laptops v2 — MeLi, Amazon y Tiendamia</title>
+  <title>Comparador de Laptops — Argentina</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -33,7 +33,13 @@
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 0.85rem;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 18px;
     }
 
     .filters {
@@ -200,6 +206,8 @@
       <strong>Aviso de afiliado:</strong> Los enlaces a Mercado Libre, Amazon y Tiendamia pueden ser de afiliados. Si compras a través de ellos, podemos recibir una comisión sin costo adicional para ti.
     </div>
 
+    <div class="status-bar" id="statusBar">Cargando catálogo desde laptops.json...</div>
+
     <section class="filters">
       <div class="filter-group">
         <label for="filterSearch">Buscar modelo / CPU</label>
@@ -238,8 +246,8 @@
       </div>
 
       <div class="filter-group">
-        <label for="filterPrice">Precio ref. máx: <span id="priceLabel">$4.500.000</span></label>
-        <input type="range" id="filterPrice" min="1200000" max="4500000" step="100000" value="4500000" />
+        <label for="filterPrice">Precio ref. máx: <span id="priceLabel">$5.000.000</span></label>
+        <input type="range" id="filterPrice" min="1000000" max="5000000" step="100000" value="5000000" />
       </div>
     </section>
 
@@ -271,17 +279,7 @@
       </svg>
     `);
 
-    function buildStoreLinks(name) {
-      const q = encodeURIComponent(name);
-      return {
-        meli: `https://listado.mercadolibre.com.ar/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}?matt_tool=${AFFILIATE_TAGS.meli}`,
-        amazon: `https://www.amazon.com/s?k=${q}&tag=${AFFILIATE_TAGS.amazon}`,
-        tiendamia: `https://tiendamia.com/ar/search?q=${q}&ref=${AFFILIATE_TAGS.tiendamia}`
-      };
-    }
-
-    // Este arreglo será reemplazado automáticamente por laptops.json generado por el script
-    const LAPTOPS = [
+    const FALLBACK_LAPTOPS = [
       {
         id: 1,
         brand: "Lenovo",
@@ -309,44 +307,50 @@
         refPriceArs: 3450000,
         updatedAt: "Hoy",
         image: FALLBACK_IMG
-      },
-      {
-        id: 3,
-        brand: "HP",
-        name: "HP 15.6\" AI Touch Core Ultra 5",
-        use: "Oficina / Estudio",
-        cpu: "Intel Core Ultra 5 225U",
-        ram: 8,
-        ssd: "512 GB SSD",
-        screen: "15.6\" IPS FHD Táctil",
-        weight: "1.65 kg",
-        refPriceArs: 1650000,
-        updatedAt: "Hoy",
-        image: FALLBACK_IMG
-      },
-      {
-        id: 4,
-        brand: "ASUS",
-        name: "ASUS TUF Gaming A15 Ryzen 7",
-        use: "Gaming",
-        cpu: "AMD Ryzen 7",
-        ram: 16,
-        ssd: "512 GB SSD",
-        screen: "15.6\" FHD 144Hz",
-        weight: "2.20 kg",
-        refPriceArs: 2750000,
-        updatedAt: "Hoy",
-        image: FALLBACK_IMG
       }
-    ].map((item) => ({
-      ...item,
-      links: item.links || buildStoreLinks(item.name)
-    }));
+    ];
 
+    function buildStoreLinks(name) {
+      const q = encodeURIComponent(name);
+      return {
+        meli: `https://listado.mercadolibre.com.ar/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}?matt_tool=${AFFILIATE_TAGS.meli}`,
+        amazon: `https://www.amazon.com/s?k=${q}&tag=${AFFILIATE_TAGS.amazon}`,
+        tiendamia: `https://tiendamia.com/ar/search?q=${q}&ref=${AFFILIATE_TAGS.tiendamia}`
+      };
+    }
+
+    function normalizeLaptops(rawList) {
+      return (Array.isArray(rawList) ? rawList : []).map((item, idx) => {
+        const defaultLinks = buildStoreLinks(item.name || "laptop");
+        return {
+          id: item.id ?? idx + 1,
+          brand: item.brand || "Otra",
+          name: item.name || "Laptop sin nombre",
+          use: item.use || "Oficina / Estudio",
+          cpu: item.cpu || "Consultar ficha",
+          ram: Number(item.ram) || 0,
+          ssd: item.ssd || "Consultar ficha",
+          screen: item.screen || "Consultar ficha",
+          weight: item.weight || "N/D",
+          refPriceArs: typeof item.refPriceArs === "number" ? item.refPriceArs : null,
+          updatedAt: item.updatedAt || "Reciente",
+          image: item.image || FALLBACK_IMG,
+          links: {
+            meli: item.links?.meli || defaultLinks.meli,
+            amazon: item.links?.amazon || defaultLinks.amazon,
+            tiendamia: item.links?.tiendamia || defaultLinks.tiendamia
+          }
+        };
+      });
+    }
+
+    let laptops = [];
     let selectedForCompare = [];
 
     const formatArs = (num) =>
-      new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(num);
+      typeof num === "number"
+        ? new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(num)
+        : "Ver en tienda";
 
     function renderCards() {
       const search = document.getElementById("filterSearch").value.trim().toLowerCase();
@@ -356,7 +360,7 @@
       const maxPrice = Number(document.getElementById("filterPrice").value);
       document.getElementById("priceLabel").textContent = formatArs(maxPrice);
 
-      const filtered = LAPTOPS.filter((item) => {
+      const filtered = laptops.filter((item) => {
         const matchesSearch =
           !search ||
           item.name.toLowerCase().includes(search) ||
@@ -364,12 +368,14 @@
           item.brand.toLowerCase().includes(search) ||
           item.screen.toLowerCase().includes(search);
 
+        const matchesPrice = item.refPriceArs === null || item.refPriceArs <= maxPrice;
+
         return (
           matchesSearch &&
           (brand === "all" || item.brand === brand) &&
           (use === "all" || item.use === use) &&
           item.ram >= minRam &&
-          item.refPriceArs <= maxPrice
+          matchesPrice
         );
       });
 
@@ -394,7 +400,7 @@
               <h2>${item.name}</h2>
               <ul class="specs">
                 <li><strong>CPU:</strong> ${item.cpu}</li>
-                <li><strong>RAM:</strong> ${item.ram} GB</li>
+                <li><strong>RAM:</strong> ${item.ram ? item.ram + " GB" : "Consultar"}</li>
                 <li><strong>Almacenamiento:</strong> ${item.ssd}</li>
                 <li><strong>Pantalla:</strong> ${item.screen}</li>
                 <li><strong>Peso:</strong> ${item.weight}</li>
@@ -445,7 +451,7 @@
         return;
       }
 
-      const items = LAPTOPS.filter((l) => selectedForCompare.includes(l.id));
+      const items = laptops.filter((l) => selectedForCompare.includes(l.id));
       panel.classList.add("active");
 
       const rows = [
@@ -453,7 +459,7 @@
         { label: "Modelo", fn: (x) => `<strong>${x.name}</strong>` },
         { label: "Uso", fn: (x) => x.use },
         { label: "Procesador", fn: (x) => x.cpu },
-        { label: "Memoria RAM", fn: (x) => `${x.ram} GB` },
+        { label: "Memoria RAM", fn: (x) => (x.ram ? `${x.ram} GB` : "Consultar") },
         { label: "Almacenamiento", fn: (x) => x.ssd },
         { label: "Pantalla", fn: (x) => x.screen },
         { label: "Peso", fn: (x) => x.weight },
@@ -488,6 +494,21 @@
       `;
     }
 
+    async function initCatalog() {
+      const statusBar = document.getElementById("statusBar");
+      try {
+        const res = await fetch("./laptops.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        laptops = normalizeLaptops(data);
+        statusBar.textContent = `Catálogo cargado desde laptops.json (${laptops.length} modelos).`;
+      } catch (err) {
+        laptops = normalizeLaptops(FALLBACK_LAPTOPS);
+        statusBar.textContent = `Mostrando catálogo base de respaldo (${laptops.length} modelos). Sube laptops.json a la raíz para cargar datos externos.`;
+      }
+      renderCards();
+    }
+
     document.getElementById("clearCompare").addEventListener("click", () => {
       selectedForCompare = [];
       renderCards();
@@ -498,7 +519,7 @@
       document.getElementById(id).addEventListener("input", renderCards);
     });
 
-    renderCards();
+    initCatalog();
   </script>
 </body>
 </html>
