@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "brand": "Lenovo",
+    "name": "Lenovo IdeaPad Slim 3 15.3\" WUXGA",
+    "use": "Oficina / Estudio",
+    "cpu": "Intel Core i5-13420H",
+    "ram": 16,
+    "ssd": "512 GB NVMe",
+    "screen": "15.3\" IPS 1920x1200",
+    "weight": "1.59 kg",
+    "refPriceArs": 2099999,
+    "updatedAt": "2026-12-02",
+    "meliItemId": "MLA000000000",
+    "image": "https://http2.mlstatic.com/D_NQ_NP_2X_600000-MLA00000000000_012026-F.webp",
+    "links": {
+      "meli": "https://www.mercadolibre.com.ar/?matt_tool=TU_TAG_MELI",
+      "amazon": "https://www.amazon.com/s?k=Lenovo+IdeaPad+Slim+3+15.3&tag=tu-tag-amazon-20",
+      "tiendamia": "https://tiendamia.com/ar/search?q=Lenovo+IdeaPad+Slim+3+15.3&ref=TU_ID_TIENDAMIA"
+    }
+  },
+  {
+    "id": 2,
+    "brand": "Apple",
+    "name": "Apple MacBook Air 13\" Chip M5",
+    "use": "Programación / Creación",
+    "cpu": "Apple M5 (10 núcleos)",
+    "ram": 24,
+    "ssd": "512 GB SSD",
+    "screen": "13.6\" Liquid Retina",
+    "weight": "1.24 kg",
+    "refPriceArs": 3450000,
+    "updatedAt": "2026-12-02",
+    "meliItemId": "MLA000000001",
+    "image": "https://http2.mlstatic.com/D_NQ_NP_2X_600001-MLA00000000000_012026-F.webp",
+    "links": {
+      "meli": "https://www.mercadolibre.com.ar/?matt_tool=TU_TAG_MELI",
+      "amazon": "https://www.amazon.com/s?k=Apple+MacBook+Air+13+M5&tag=tu-tag-amazon-20",
+      "tiendamia": "https://tiendamia.com/ar/search?q=Apple+MacBook+Air+13+M5&ref=TU_ID_TIENDAMIA"
+    }
+  },
+  {
+    "id": 3,
+    "brand": "HP",
+    "name": "HP 15.6\" AI Touch Core Ultra 5",
+    "use": "Oficina / Estudio",
+    "cpu": "Intel Core Ultra 5 225U",
+    "ram": 8,
+    "ssd": "512 GB SSD",
+    "screen": "15.6\" IPS FHD Táctil",
+    "weight": "1.65 kg",
+    "refPriceArs": 1650000,
+    "updatedAt": "2026-12-02",
+    "meliItemId": "MLA000000002",
+    "image": "https://http2.mlstatic.com/D_NQ_NP_2X_600002-MLA00000000000_012026-F.webp",
+    "links": {
+      "meli": "https://www.mercadolibre.com.ar/?matt_tool=TU_TAG_MELI",
+      "amazon": "https://www.amazon.com/s?k=HP+15.6+Core+Ultra+5+225U&tag=tu-tag-amazon-20",
+      "tiendamia": "https://tiendamia.com/ar/search?q=HP+15.6+Core+Ultra+5+225U&ref=TU_ID_TIENDAMIA"
+    }
+  },
+  {
+    "id": 4,
+    "brand": "ASUS",
+    "name": "ASUS TUF Gaming A15 Ryzen 7",
+    "use": "Gaming",
+    "cpu": "AMD Ryzen 7",
+    "ram": 16,
+    "ssd": "512 GB SSD",
+    "screen": "15.6\" FHD 144Hz",
+    "weight": "2.20 kg",
+    "refPriceArs": 2750000,
+    "updatedAt": "2026-12-02",
+    "meliItemId": "MLA000000003",
+    "image": "https://http2.mlstatic.com/D_NQ_NP_2X_600003-MLA00000000000_012026-F.webp",
+    "links": {
+      "meli": "https://www.mercadolibre.com.ar/?matt_tool=TU_TAG_MELI",
+      "amazon": "https://www.amazon.com/s?k=ASUS+TUF+Gaming+A15+Ryzen+7&tag=tu-tag-amazon-20",
+      "tiendamia": "https://tiendamia.com/ar/search?q=ASUS+TUF+Gaming+A15+Ryzen+7&ref=TU_ID_TIENDAMIA"
+    }
+  }
+]
