@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparador de Laptops v2 — MeLi, Amazon y Tiendamia</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --meli: #ffe600;
+      --meli-text: #111827;
+      --amazon: #131921;
+      --tiendamia: #6d28d9;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .container { max-width: 1220px; margin: 0 auto; }
+
+    header { margin-bottom: 20px; }
+    header h1 { font-size: 1.85rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+
+    .disclosure {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .filter-group select,
+    .filter-group input[type="text"],
+    .filter-group input[type="range"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .laptop-img-wrap {
+      width: 100%;
+      height: 170px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .laptop-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      padding: 8px;
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card h2 { font-size: 1.08rem; margin-bottom: 10px; }
+
+    .specs {
+      list-style: none;
+      font-size: 0.87rem;
+      color: #334155;
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .specs li { margin-bottom: 4px; }
+    .specs li:last-child { margin-bottom: 0; }
+
+    .price-box { margin-bottom: 12px; }
+    .price-label { font-size: 0.76rem; color: var(--muted); }
+    .price-value { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+    .price-updated { font-size: 0.74rem; color: var(--muted); }
+
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-meli { background: var(--meli); color: var(--meli-text); }
+    .btn-amazon { background: var(--amazon); color: #fff; }
+    .btn-tiendamia { background: var(--tiendamia); color: #fff; }
+
+    .compare-toggle {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .compare-panel {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+      overflow-x: auto;
+    }
+    .compare-panel.active { display: block; }
+    .compare-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-clear {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; width: 180px; }
+    .table-thumb { width: 72px; height: 52px; object-fit: contain; display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Comparador de Laptops — Argentina</h1>
+      <p>Busca por modelo o procesador, filtra por especificaciones, mira fotos y compara hasta 3 equipos lado a lado.</p>
+    </header>
+
+    <div class="disclosure">
+      <strong>Aviso de afiliado:</strong> Los enlaces a Mercado Libre, Amazon y Tiendamia pueden ser de afiliados. Si compras a través de ellos, podemos recibir una comisión sin costo adicional para ti.
+    </div>
+
+    <section class="filters">
+      <div class="filter-group">
+        <label for="filterSearch">Buscar modelo / CPU</label>
+        <input type="text" id="filterSearch" placeholder="Ej. Ryzen, M5, Slim 3..." />
+      </div>
+
+      <div class="filter-group">
+        <label for="filterBrand">Marca</label>
+        <select id="filterBrand">
+          <option value="all">Todas</option>
+          <option value="Lenovo">Lenovo</option>
+          <option value="HP">HP</option>
+          <option value="Apple">Apple</option>
+          <option value="ASUS">ASUS</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterUse">Uso principal</label>
+        <select id="filterUse">
+          <option value="all">Todos los usos</option>
+          <option value="Oficina / Estudio">Oficina / Estudio</option>
+          <option value="Programación / Creación">Programación / Creación</option>
+          <option value="Gaming">Gaming</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterRam">RAM mínima</label>
+        <select id="filterRam">
+          <option value="0">Cualquiera</option>
+          <option value="8">8 GB+</option>
+          <option value="16">16 GB+</option>
+          <option value="24">24 GB+</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterPrice">Precio ref. máx: <span id="priceLabel">$4.500.000</span></label>
+        <input type="range" id="filterPrice" min="1200000" max="4500000" step="100000" value="4500000" />
+      </div>
+    </section>
+
+    <section class="grid" id="laptopGrid"></section>
+
+    <section class="compare-panel" id="comparePanel">
+      <div class="compare-header">
+        <h2>Comparación lado a lado</h2>
+        <button class="btn-clear" id="clearCompare">Limpiar selección</button>
+      </div>
+      <div id="compareTableContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const AFFILIATE_TAGS = {
+      meli: "TU_TAG_MELI",
+      amazon: "tu-tag-amazon-20",
+      tiendamia: "TU_ID_TIENDAMIA"
+    };
+
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140">
+        <rect width="240" height="140" fill="#f1f5f9"/>
+        <rect x="45" y="22" width="150" height="86" rx="8" fill="#cbd5e1"/>
+        <rect x="53" y="30" width="134" height="68" rx="4" fill="#ffffff"/>
+        <rect x="25" y="110" width="190" height="10" rx="5" fill="#94a3b8"/>
+        <text x="120" y="68" font-family="sans-serif" font-size="13" fill="#475569" text-anchor="middle">Laptop</text>
+      </svg>
+    `);
+
+    function buildStoreLinks(name) {
+      const q = encodeURIComponent(name);
+      return {
+        meli: `https://listado.mercadolibre.com.ar/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}?matt_tool=${AFFILIATE_TAGS.meli}`,
+        amazon: `https://www.amazon.com/s?k=${q}&tag=${AFFILIATE_TAGS.amazon}`,
+        tiendamia: `https://tiendamia.com/ar/search?q=${q}&ref=${AFFILIATE_TAGS.tiendamia}`
+      };
+    }
+
+    // Este arreglo será reemplazado automáticamente por laptops.json generado por el script
+    const LAPTOPS = [
+      {
+        id: 1,
+        brand: "Lenovo",
+        name: "Lenovo IdeaPad Slim 3 15.3\" WUXGA",
+        use: "Oficina / Estudio",
+        cpu: "Intel Core i5-13420H",
+        ram: 16,
+        ssd: "512 GB NVMe",
+        screen: "15.3\" IPS 1920x1200",
+        weight: "1.59 kg",
+        refPriceArs: 2099999,
+        updatedAt: "Hoy",
+        image: FALLBACK_IMG
+      },
+      {
+        id: 2,
+        brand: "Apple",
+        name: "Apple MacBook Air 13\" Chip M5",
+        use: "Programación / Creación",
+        cpu: "Apple M5 (10 núcleos)",
+        ram: 24,
+        ssd: "512 GB SSD",
+        screen: "13.6\" Liquid Retina",
+        weight: "1.24 kg",
+        refPriceArs: 3450000,
+        updatedAt: "Hoy",
+        image: FALLBACK_IMG
+      },
+      {
+        id: 3,
+        brand: "HP",
+        name: "HP 15.6\" AI Touch Core Ultra 5",
+        use: "Oficina / Estudio",
+        cpu: "Intel Core Ultra 5 225U",
+        ram: 8,
+        ssd: "512 GB SSD",
+        screen: "15.6\" IPS FHD Táctil",
+        weight: "1.65 kg",
+        refPriceArs: 1650000,
+        updatedAt: "Hoy",
+        image: FALLBACK_IMG
+      },
+      {
+        id: 4,
+        brand: "ASUS",
+        name: "ASUS TUF Gaming A15 Ryzen 7",
+        use: "Gaming",
+        cpu: "AMD Ryzen 7",
+        ram: 16,
+        ssd: "512 GB SSD",
+        screen: "15.6\" FHD 144Hz",
+        weight: "2.20 kg",
+        refPriceArs: 2750000,
+        updatedAt: "Hoy",
+        image: FALLBACK_IMG
+      }
+    ].map((item) => ({
+      ...item,
+      links: item.links || buildStoreLinks(item.name)
+    }));
+
+    let selectedForCompare = [];
+
+    const formatArs = (num) =>
+      new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(num);
+
+    function renderCards() {
+      const search = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const brand = document.getElementById("filterBrand").value;
+      const use = document.getElementById("filterUse").value;
+      const minRam = Number(document.getElementById("filterRam").value);
+      const maxPrice = Number(document.getElementById("filterPrice").value);
+      document.getElementById("priceLabel").textContent = formatArs(maxPrice);
+
+      const filtered = LAPTOPS.filter((item) => {
+        const matchesSearch =
+          !search ||
+          item.name.toLowerCase().includes(search) ||
+          item.cpu.toLowerCase().includes(search) ||
+          item.brand.toLowerCase().includes(search) ||
+          item.screen.toLowerCase().includes(search);
+
+        return (
+          matchesSearch &&
+          (brand === "all" || item.brand === brand) &&
+          (use === "all" || item.use === use) &&
+          item.ram >= minRam &&
+          item.refPriceArs <= maxPrice
+        );
+      });
+
+      const grid = document.getElementById("laptopGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; color: var(--muted);">No hay laptops que coincidan con esos filtros.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const checked = selectedForCompare.includes(item.id) ? "checked" : "";
+        return `
+          <article class="card">
+            <div>
+              <div class="laptop-img-wrap">
+                <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+              </div>
+              <div class="card-top">
+                <span class="badge">${item.brand}</span>
+                <span class="badge">${item.use}</span>
+              </div>
+              <h2>${item.name}</h2>
+              <ul class="specs">
+                <li><strong>CPU:</strong> ${item.cpu}</li>
+                <li><strong>RAM:</strong> ${item.ram} GB</li>
+                <li><strong>Almacenamiento:</strong> ${item.ssd}</li>
+                <li><strong>Pantalla:</strong> ${item.screen}</li>
+                <li><strong>Peso:</strong> ${item.weight}</li>
+              </ul>
+              <div class="price-box">
+                <div class="price-label">Precio de referencia</div>
+                <div class="price-value">${formatArs(item.refPriceArs)}</div>
+                <div class="price-updated">Actualizado: ${item.updatedAt}</div>
+              </div>
+            </div>
+            <div>
+              <div class="actions">
+                <a class="btn btn-meli" href="${item.links.meli}" target="_blank" rel="nofollow sponsored noopener">Ver en Mercado Libre</a>
+                <a class="btn btn-amazon" href="${item.links.amazon}" target="_blank" rel="nofollow sponsored noopener">Ver en Amazon</a>
+                <a class="btn btn-tiendamia" href="${item.links.tiendamia}" target="_blank" rel="nofollow sponsored noopener">Ver en Tiendamia</a>
+              </div>
+              <label class="compare-toggle">
+                <input type="checkbox" ${checked} onchange="toggleCompare(${item.id})" />
+                Comparar este modelo (máx. 3)
+              </label>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleCompare(id) {
+      if (selectedForCompare.includes(id)) {
+        selectedForCompare = selectedForCompare.filter((itemId) => itemId !== id);
+      } else {
+        if (selectedForCompare.length >= 3) {
+          alert("Solo puedes comparar hasta 3 laptops a la vez.");
+          renderCards();
+          return;
+        }
+        selectedForCompare.push(id);
+      }
+      renderCards();
+      renderCompareTable();
+    }
+
+    function renderCompareTable() {
+      const panel = document.getElementById("comparePanel");
+      const container = document.getElementById("compareTableContainer");
+
+      if (selectedForCompare.length < 2) {
+        panel.classList.remove("active");
+        return;
+      }
+
+      const items = LAPTOPS.filter((l) => selectedForCompare.includes(l.id));
+      panel.classList.add("active");
+
+      const rows = [
+        { label: "Foto", fn: (x) => `<img class="table-thumb" src="${x.image}" alt="${x.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />` },
+        { label: "Modelo", fn: (x) => `<strong>${x.name}</strong>` },
+        { label: "Uso", fn: (x) => x.use },
+        { label: "Procesador", fn: (x) => x.cpu },
+        { label: "Memoria RAM", fn: (x) => `${x.ram} GB` },
+        { label: "Almacenamiento", fn: (x) => x.ssd },
+        { label: "Pantalla", fn: (x) => x.screen },
+        { label: "Peso", fn: (x) => x.weight },
+        { label: "Precio ref.", fn: (x) => `<strong>${formatArs(x.refPriceArs)}</strong>` },
+        {
+          label: "Comprar",
+          fn: (x) => `
+            <a href="${x.links.meli}" target="_blank" rel="nofollow sponsored noopener">Mercado Libre</a> ·
+            <a href="${x.links.amazon}" target="_blank" rel="nofollow sponsored noopener">Amazon</a> ·
+            <a href="${x.links.tiendamia}" target="_blank" rel="nofollow sponsored noopener">Tiendamia</a>
+          `
+        }
+      ];
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Característica</th>
+              ${items.map((x) => `<th>${x.brand}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <th>${r.label}</th>
+                ${items.map((x) => `<td>${r.fn(x)}</td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById("clearCompare").addEventListener("click", () => {
+      selectedForCompare = [];
+      renderCards();
+      renderCompareTable();
+    });
+
+    ["filterSearch", "filterBrand", "filterUse", "filterRam", "filterPrice"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderCards);
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>
